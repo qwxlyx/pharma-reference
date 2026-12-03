@@ -17,6 +17,7 @@ from pharma_reference import ROOT, TRACES_DIR
 from pharma_reference.llm import generate_answer
 from pharma_reference.mcp_client import LocalMCPClient
 from pharma_reference.rag import check_citations, search
+from pharma_reference.sources import search_pubmed
 from pharma_reference import skills as skill_manager
 
 RED_FLAGS = {
@@ -52,6 +53,11 @@ TOOL_REGISTRY = {
                        "top_k": {"type": "integer"},
                        "min_score": {"type": "number"}},
         "required": ["query", "top_k", "min_score"]},
+    "source_search": {
+        "type": "object", "additionalProperties": False,
+        "properties": {"query": {"type": "string"},
+                       "limit": {"type": "integer"}},
+        "required": ["query", "limit"]},
     "mcp_calculate_egfr": {
         "type": "object", "additionalProperties": False,
         "properties": {"age": {"type": "integer"},
@@ -214,6 +220,8 @@ class Harness:
             if name == "rag_search":
                 result = search(arguments["query"], arguments["top_k"],
                                 include_outdated=True)
+            elif name == "source_search":
+                result = search_pubmed(arguments["query"], arguments["limit"])
             elif name == "mcp_calculate_egfr":
                 result = self.mcp.call("calculate_egfr", arguments)
             elif name == "mcp_lookup_interaction":
@@ -255,10 +263,24 @@ class Harness:
             return self._result(None, [], [], [])
         eligible = [item for item in candidates if item["status"] == "current"
                     and item["score"] >= min_score][:top_k]
+        source_result = None
+        if not eligible:
+            # Уточнение преподавателя: сначала локальный RAG, затем добор
+            # из выбранного источника. Полученные аннотации сохраняются в
+            # своей векторной БД и проходят тот же порог сходства.
+            source_result = self.execute("source_search", {
+                "query": question, "limit": 3})
+            if self.stop_reason:
+                return self._result(None, candidates, [], [])
+            external = [item for item in source_result["fragments"]
+                        if item["score"] >= min_score][:top_k]
+            candidates = [*candidates, *external]
+            eligible = external
         if not eligible:
             self.step += 1
             self._stop("NO_CONTEXT", "context_gate", {"query": question},
-                       {"min_score": min_score, "eligible": 0})
+                       {"min_score": min_score, "eligible": 0,
+                        "source_search": source_result})
             return self._result(None, candidates, [], [])
         tools = []
         drugs = extract_drugs(question)

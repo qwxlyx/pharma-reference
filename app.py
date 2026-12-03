@@ -82,7 +82,7 @@ for message in st.session_state.history:
         st.markdown(message["content"])
 
 st.markdown("**Быстрые сценарии**")
-col1, col2, col3, col4 = st.columns(4)
+col1, col2, col3, col4, col5 = st.columns(5)
 demo_question = None
 with col1:
     if st.button("Полное демо: DDI + СКФ", width="stretch"):
@@ -98,6 +98,9 @@ with col3:
 with col4:
     if st.button("Тревожный признак", width="stretch"):
         demo_question = "У меня рвота кровью, что делать с варфарином?"
+with col5:
+    if st.button("Добор из PubMed", width="stretch"):
+        demo_question = "Ривароксабан: фармакокинетика"
 
 typed_question = st.chat_input("Например: как проверить сочетание апиксабана и кетоконазола?")
 question = typed_question or demo_question

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from unittest.mock import patch
 
 from pharma_reference.harness import (
     Harness,
@@ -45,10 +46,30 @@ class HarnessTests(unittest.TestCase):
         self.assertIsNone(result["answer"])
         self.assertEqual(result["stop_step"], 1)
 
-    def test_out_of_scope(self):
+    @patch("pharma_reference.harness.search_pubmed")
+    def test_out_of_scope(self, external):
+        external.return_value = {"source": "PubMed", "query": "борщ",
+                                 "fragments": [], "error": None}
         result = Harness().run_turn("Как приготовить борщ и купить велосипед?")
         self.assertEqual(result["stop_reason"], "NO_CONTEXT")
         self.assertIsNone(result["answer"])
+        external.assert_called_once()
+
+    @patch("pharma_reference.harness.search_pubmed")
+    def test_external_fallback_before_answer(self, external):
+        fragment = {
+            "id": "PM-2026-001", "source": "PubMed (NCBI)",
+            "title": "Test", "year": 2026, "version": "PMID 123",
+            "status": "current", "score": 0.91,
+            "text": "## Rivaroxaban\n\nУчебный внешний фрагмент.",
+        }
+        external.return_value = {"source": "PubMed", "query": "rivaroxaban",
+                                 "fragments": [fragment], "error": None}
+        result = Harness().run_turn("xyzabc qwerty")
+        self.assertIsNone(result["stop_reason"])
+        self.assertIn("PM-2026-001", result["used_fragment_ids"])
+        self.assertIn("[PM-2026-001]", result["answer"])
+        self.assertTrue(any(e["tool"] == "source_search" for e in result["events"]))
 
     def test_ask_deny_unknown(self):
         for tool, args, reason in [

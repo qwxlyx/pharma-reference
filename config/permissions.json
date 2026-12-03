@@ -1,5 +1,6 @@
 {
   "rag_search": "allow",
+  "source_search": "allow",
   "mcp_calculate_egfr": "allow",
   "mcp_lookup_interaction": "allow",
   "skill_scan": "allow",
