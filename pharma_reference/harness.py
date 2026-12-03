@@ -339,6 +339,20 @@ class Harness:
                 return self._result(None, candidates, eligible, tools)
             citation_check = check_citations(generated["text"], found_ids)
         self.step += 1
+        if not citation_check["valid"] and model_mode != "extractive":
+            # После повторной попытки ссылки всё ещё невалидны: у 3B-модели
+            # на слабой машине это бывает даже с явным списком ID. Чтобы
+            # пользователь не оставался без ответа, отдаём детерминированный
+            # ответ, собранный из тех же найденных фрагментов. В трассе и
+            # интерфейсе это честно помечено как fallback.
+            generated = generate_answer(question, eligible, tools, "extractive")
+            citation_check = dict(citation_check)
+            citation_check["fallback"] = (
+                f"extractive после CITATION_ERROR ({model_mode})")
+            self._log("check_citations", {}, citation_check, "COMPLETE")
+            return self._result(generated["text"], candidates, eligible, tools,
+                                backend=generated["backend"] + f" (fallback, "
+                                f"модель: {model_mode})")
         if not citation_check["valid"]:
             self._stop("CITATION_ERROR", "check_citations", {},
                        citation_check)

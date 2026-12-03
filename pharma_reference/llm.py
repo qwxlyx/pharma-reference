@@ -92,9 +92,12 @@ def generate_answer(question: str, fragments: list[dict],
     if mode == "ollama":
         data = _post_json(f"{ollama_base_url()}/api/chat", {
             "model": ollama_model(), "stream": False,
+            "keep_alive": "10m",
             "messages": [{"role": "user", "content": prompt}],
-            "options": {"temperature": 0},
-        }, timeout=300.0)
+            # num_predict ограничивает длину ответа: на слабой машине с
+            # нехваткой RAM каждый лишний токен — десятки секунд ожидания.
+            "options": {"temperature": 0, "num_predict": 600},
+        }, timeout=480.0)
         return {"text": data["message"]["content"].strip(),
                 "backend": f"ollama:{ollama_model()}"}
     if mode == "openai":
