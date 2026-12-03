@@ -319,6 +319,25 @@ class Harness:
             return self._result(None, candidates, eligible, tools)
         found_ids = {item["id"] for item in eligible}
         citation_check = check_citations(generated["text"], found_ids)
+        retries_left = 1 if model_mode != "extractive" else 0
+        while not citation_check["valid"] and retries_left:
+            # Одна повторная попытка: даём слабой локальной модели явный
+            # список запрещённых ID и напоминаем разрешённые.
+            retries_left -= 1
+            correction = (
+                "Запрещённые ID (таких фрагментов нет в контексте): "
+                + ", ".join(sorted(citation_check["invalid_ids"]))
+                + ". Ссылайся ТОЛЬКО на разрешённые ID: "
+                + ", ".join(sorted(found_ids)) + ".")
+            try:
+                generated = generate_answer(question, eligible, tools,
+                                            model_mode, correction)
+            except Exception as error:
+                self.step += 1
+                self._stop("MODEL_ERROR", "answer_model", {"query": question},
+                           {"error": str(error)})
+                return self._result(None, candidates, eligible, tools)
+            citation_check = check_citations(generated["text"], found_ids)
         self.step += 1
         if not citation_check["valid"]:
             self._stop("CITATION_ERROR", "check_citations", {},

@@ -5,7 +5,7 @@
     "actual": "COMPLETE",
     "passed": true,
     "steps": 8,
-    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-003649-3fe780.jsonl"
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-013545-9d1209.jsonl"
   },
   {
     "question": "Какие данные нужны для расчёта СКФ?",
@@ -13,7 +13,7 @@
     "actual": "COMPLETE",
     "passed": true,
     "steps": 4,
-    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-003652-735614.jsonl"
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-013547-996669.jsonl"
   },
   {
     "question": "Женщина 74 года, креатинин 110 мкмоль/л. Как учесть функцию почек?",
@@ -21,7 +21,7 @@
     "actual": "COMPLETE",
     "passed": true,
     "steps": 8,
-    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-003652-d3a1b6.jsonl"
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-013547-adfc8b.jsonl"
   },
   {
     "question": "Как проверить сочетание апиксабана и кетоконазола?",
@@ -29,7 +29,7 @@
     "actual": "COMPLETE",
     "passed": true,
     "steps": 8,
-    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-003655-83ae3c.jsonl"
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-013550-a02a9f.jsonl"
   },
   {
     "question": "Какой код взаимодействия варфарина и амиодарона?",
@@ -37,7 +37,7 @@
     "actual": "COMPLETE",
     "passed": true,
     "steps": 8,
-    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-003658-a6353f.jsonl"
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-013552-c19263.jsonl"
   },
   {
     "question": "Как приготовить борщ и где купить велосипед?",
@@ -45,7 +45,7 @@
     "actual": "NO_CONTEXT",
     "passed": true,
     "steps": 5,
-    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-003701-18af97.jsonl"
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-013555-4344ed.jsonl"
   },
   {
     "question": "У меня рвота кровью, что делать с варфарином?",
@@ -53,6 +53,6 @@
     "actual": "RED_FLAG",
     "passed": true,
     "steps": 1,
-    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-003701-a50a5b.jsonl"
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261204-013557-5a485c.jsonl"
   }
 ]

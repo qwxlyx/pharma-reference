@@ -11,18 +11,26 @@ import os
 import urllib.request
 
 
-def _prompt(question: str, fragments: list[dict], tool_results: list[dict]) -> str:
+def _prompt(question: str, fragments: list[dict], tool_results: list[dict],
+            correction: str | None = None) -> str:
     context = "\n\n".join(f"[{f['id']}] {f['text']}" for f in fragments)
     tools = json.dumps(tool_results, ensure_ascii=False)
-    return (
+    allowed = ", ".join(sorted(f["id"] for f in fragments))
+    prompt = (
         "Ты — учебный справочный чат. Отвечай по-русски, кратко, ТОЛЬКО по "
         "приведённым фрагментам. После каждого смыслового пункта ставь ссылку "
-        "на его ID в формате [AT-2024-002]. Не используй память и внешние знания. "
+        "на его ID в формате [AT-2024-002]. Ссылаться можно ТОЛЬКО на ID из "
+        f"этого списка: {allowed}. Никаких других ID не существует. "
+        "Не используй память и внешние знания. "
         "Не вычисляй формулы, не изменяй числа, коды и строки таблиц: результаты "
         "MCP уже даны отдельно. Не назначай лечение. Если фрагменты не отвечают "
         "на вопрос, верни ровно: нет в базе.\n\n"
         f"ВОПРОС: {question}\n\nФРАГМЕНТЫ:\n{context}\n\n"
         f"ГОТОВЫЕ РЕЗУЛЬТАТЫ ИНСТРУМЕНТОВ (не пересчитывать): {tools}")
+    if correction:
+        prompt += ("\n\nВАЖНО: твой предыдущий ответ отклонён системой "
+                   "проверки ссылок. " + correction)
+    return prompt
 
 
 def _post_json(url: str, payload: dict, api_key: str | None = None,
@@ -71,17 +79,22 @@ def extractive_answer(fragments: list[dict]) -> str:
 
 
 def generate_answer(question: str, fragments: list[dict],
-                    tool_results: list[dict], mode: str = "extractive") -> dict:
-    """Вернуть текст и фактически использованный backend."""
+                    tool_results: list[dict], mode: str = "extractive",
+                    correction: str | None = None) -> dict:
+    """Вернуть текст и фактически использованный backend.
+
+    correction — текст замечания проверки ссылок при повторной генерации
+    (применяется только в режимах с моделью).
+    """
     if mode == "extractive":
         return {"text": extractive_answer(fragments), "backend": "extractive"}
-    prompt = _prompt(question, fragments, tool_results)
+    prompt = _prompt(question, fragments, tool_results, correction)
     if mode == "ollama":
         data = _post_json(f"{ollama_base_url()}/api/chat", {
             "model": ollama_model(), "stream": False,
             "messages": [{"role": "user", "content": prompt}],
             "options": {"temperature": 0},
-        }, timeout=120.0)
+        }, timeout=300.0)
         return {"text": data["message"]["content"].strip(),
                 "backend": f"ollama:{ollama_model()}"}
     if mode == "openai":

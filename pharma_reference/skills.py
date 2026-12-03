@@ -74,14 +74,48 @@ def run_script(skill_name: str, script_name: str, arguments: dict) -> dict:
     script = (directory / script_name).resolve()
     if script.parent != directory or script.suffix != ".py" or not script.exists():
         raise SkillError("Разрешены только существующие .py из scripts/ этого навыка")
-    # JSON передаём через stdin: в argv кириллица и кавычки Windows
-    # периодически теряются, а stdin доставляет payload дословно.
-    completed = subprocess.run(
-        [sys.executable, str(script)],
-        input=json.dumps(arguments or {}, ensure_ascii=False),
-        capture_output=True, text=True, encoding="utf-8", timeout=10,
-        cwd=directory, check=False)
-    output = completed.stdout.strip() or completed.stderr.strip()
+    # payload и результат передаём через временные файлы: в некоторых
+    # окружениях (embedded-шимы, re-exec цепочки) stdout дочернего
+    # python не доходит до родителя, а файловый обмен работает всегда.
+    import os
+    import tempfile
+    payload_path = result_path = None
+    try:
+        fd, payload_path = tempfile.mkstemp(
+            suffix=".json", prefix="pharma_skill_")
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(json.dumps(
+                arguments or {}, ensure_ascii=False).encode("utf-8"))
+        fd2, result_path = tempfile.mkstemp(
+            suffix=".json", prefix="pharma_result_")
+        os.close(fd2)
+        completed = subprocess.run(
+            [sys.executable, str(script), payload_path, result_path],
+            capture_output=True, text=True, encoding="utf-8", timeout=10,
+            cwd=directory, check=False)
+    except Exception as error:
+        raise SkillError(f"Не удалось запустить скрипт: {error}")
+    finally:
+        if payload_path:
+            try:
+                os.unlink(payload_path)
+            except OSError:
+                pass
+    output = ""
+    if result_path and os.path.exists(result_path):
+        try:
+            with open(result_path, "rb") as handle:
+                output = handle.read().decode("utf-8").strip()
+        except OSError:
+            output = ""
+        finally:
+            try:
+                os.unlink(result_path)
+            except OSError:
+                pass
+    if not output:
+        output = ((completed.stdout or "").strip()
+                  or (completed.stderr or "").strip())
     if completed.returncode:
         raise SkillError(f"Скрипт завершился с ошибкой: {output}")
     return json.loads(output)
