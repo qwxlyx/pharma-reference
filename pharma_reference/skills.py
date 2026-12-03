@@ -74,8 +74,11 @@ def run_script(skill_name: str, script_name: str, arguments: dict) -> dict:
     script = (directory / script_name).resolve()
     if script.parent != directory or script.suffix != ".py" or not script.exists():
         raise SkillError("Разрешены только существующие .py из scripts/ этого навыка")
+    # JSON передаём через stdin: в argv кириллица и кавычки Windows
+    # периодически теряются, а stdin доставляет payload дословно.
     completed = subprocess.run(
-        [sys.executable, str(script), json.dumps(arguments, ensure_ascii=False)],
+        [sys.executable, str(script)],
+        input=json.dumps(arguments or {}, ensure_ascii=False),
         capture_output=True, text=True, encoding="utf-8", timeout=10,
         cwd=directory, check=False)
     output = completed.stdout.strip() or completed.stderr.strip()

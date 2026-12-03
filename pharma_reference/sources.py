@@ -30,6 +30,23 @@ QUERY_TERMS = {
     "фармакокинетика": "pharmacokinetics",
     "функция почек": "renal function",
     "кровотечение": "bleeding",
+    "противопоказания": "contraindications",
+    "противопоказаний": "contraindications",
+    "противопоказан": "contraindications",
+    "побочные эффекты": "adverse effects",
+    "побочные": "adverse effects",
+    "побочных": "adverse effects",
+    "дозировка": "dosage",
+    "доза": "dose",
+    "дозирование": "dosing",
+    "беременность": "pregnancy",
+    "у детей": "children",
+    "дети": "pediatric",
+    "взаимодействие": "drug interaction",
+    "взаимодействия": "drug interaction",
+    "безопасность": "safety",
+    "почки": "kidney",
+    "почек": "kidney",
 }
 
 
@@ -41,7 +58,10 @@ def _get(url: str, timeout: float = 12.0) -> bytes:
 
 def _translate_query(query: str) -> str:
     lowered = query.lower()
-    translated = [english for russian, english in QUERY_TERMS.items() if russian in lowered]
+    translated = []
+    for russian, english in QUERY_TERMS.items():
+        if russian in lowered and english not in translated:
+            translated.append(english)
     return " ".join(translated) if translated else query
 
 

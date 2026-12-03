@@ -114,6 +114,19 @@ class SkillsAndMCPTests(unittest.TestCase):
         with self.assertRaises(skills.SkillError):
             skills.run_script("ddi-triage", "renal_band.py", {"egfr": 50})
 
+    def test_scripts_handle_cyrillic_and_empty_payload(self):
+        # payload едет через stdin: кириллица и кавычки не должны ломаться
+        pair = skills.run_script("ddi-triage", "normalize_pair.py",
+                                 {"drug_a": "варфарин", "drug_b": "аспирин"})
+        self.assertEqual(pair["drug_a"], "варфарин")
+        self.assertEqual(pair["drug_b"], "аспирин")
+        # пустой/битый payload — контролируемая ошибка скрипта, а не падение
+        with self.assertRaises(skills.SkillError):
+            skills.run_script("ddi-triage", "normalize_pair.py", {})
+        band = skills.run_script("renal-dosing", "renal_band.py",
+                                 {"egfr": 54.5})
+        self.assertEqual(band["band_code"], "RENAL-B")
+
     def test_real_mcp_calls(self):
         client = LocalMCPClient()
         egfr = client.call("calculate_egfr", {

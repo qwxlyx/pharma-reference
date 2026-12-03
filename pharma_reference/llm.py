@@ -25,19 +25,44 @@ def _prompt(question: str, fragments: list[dict], tool_results: list[dict]) -> s
         f"ГОТОВЫЕ РЕЗУЛЬТАТЫ ИНСТРУМЕНТОВ (не пересчитывать): {tools}")
 
 
-def _post_json(url: str, payload: dict, api_key: str | None = None) -> dict:
+def _post_json(url: str, payload: dict, api_key: str | None = None,
+               timeout: float = 30.0) -> dict:
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"
     request = urllib.request.Request(
         url, data=json.dumps(payload).encode("utf-8"), headers=headers)
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
+
+
+def ollama_base_url() -> str:
+    return os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
+
+
+def ollama_model() -> str:
+    return os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+
+
+def ollama_available(timeout: float = 2.0) -> bool:
+    """Быстрая проверка, что локальный сервер Ollama отвечает."""
+    try:
+        with urllib.request.urlopen(
+                f"{ollama_base_url()}/api/tags", timeout=timeout) as response:
+            return response.status == 200
+    except Exception:
+        return False
 
 
 def extractive_answer(fragments: list[dict]) -> str:
     """Детерминированный fallback: цитаты из базы, ноль знаний из памяти."""
-    parts = ["По актуальным фрагментам базы:"]
+    if not fragments:
+        return "нет в базе"
+    parts = [
+        "_(отладочный режим: это дословные цитаты найденных фрагментов, а не "
+        "сгенерированная моделью рекомендация)_",
+        "По актуальным фрагментам базы:",
+    ]
     for fragment in fragments[:2]:
         text = fragment["text"].strip()
         parts.append(f"{text} [{fragment['id']}]")
@@ -52,15 +77,13 @@ def generate_answer(question: str, fragments: list[dict],
         return {"text": extractive_answer(fragments), "backend": "extractive"}
     prompt = _prompt(question, fragments, tool_results)
     if mode == "ollama":
-        base = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        model = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
-        data = _post_json(f"{base.rstrip('/')}/api/chat", {
-            "model": model, "stream": False,
+        data = _post_json(f"{ollama_base_url()}/api/chat", {
+            "model": ollama_model(), "stream": False,
             "messages": [{"role": "user", "content": prompt}],
             "options": {"temperature": 0},
-        })
+        }, timeout=120.0)
         return {"text": data["message"]["content"].strip(),
-                "backend": f"ollama:{model}"}
+                "backend": f"ollama:{ollama_model()}"}
     if mode == "openai":
         base = os.getenv("LLM_BASE_URL")
         key = os.getenv("LLM_API_KEY")
