@@ -1,0 +1,9 @@
+{
+  "name": "pharma-reference",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Preview launcher for the Streamlit application",
+  "scripts": {
+    "dev": "node scripts/dev.mjs"
+  }
+}
