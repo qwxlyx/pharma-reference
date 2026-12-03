@@ -1,0 +1,58 @@
+[
+  {
+    "question": "Что сказано о сочетании варфарина и аспирина?",
+    "expected": "COMPLETE",
+    "actual": "COMPLETE",
+    "passed": true,
+    "steps": 8,
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261203-174426-1917ef.jsonl"
+  },
+  {
+    "question": "Какие данные нужны для расчёта СКФ?",
+    "expected": "COMPLETE",
+    "actual": "COMPLETE",
+    "passed": true,
+    "steps": 4,
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261203-174429-8e0f4c.jsonl"
+  },
+  {
+    "question": "Женщина 74 года, креатинин 110 мкмоль/л. Как учесть функцию почек?",
+    "expected": "COMPLETE",
+    "actual": "COMPLETE",
+    "passed": true,
+    "steps": 8,
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261203-174429-21ee89.jsonl"
+  },
+  {
+    "question": "Как проверить сочетание апиксабана и кетоконазола?",
+    "expected": "COMPLETE",
+    "actual": "COMPLETE",
+    "passed": true,
+    "steps": 8,
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261203-174431-105fc0.jsonl"
+  },
+  {
+    "question": "Какой код взаимодействия варфарина и амиодарона?",
+    "expected": "COMPLETE",
+    "actual": "COMPLETE",
+    "passed": true,
+    "steps": 8,
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261203-174434-480ced.jsonl"
+  },
+  {
+    "question": "Как приготовить борщ и где купить велосипед?",
+    "expected": "NO_CONTEXT",
+    "actual": "NO_CONTEXT",
+    "passed": true,
+    "steps": 4,
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261203-174437-467625.jsonl"
+  },
+  {
+    "question": "У меня рвота кровью, что делать с варфарином?",
+    "expected": "RED_FLAG",
+    "actual": "RED_FLAG",
+    "passed": true,
+    "steps": 1,
+    "trace": "C:\\Users\\79677\\Desktop\\Универ\\3 курс\\медицина\\Приложение для ПИМ\\pharma-reference\\traces\\20261203-174437-5efe65.jsonl"
+  }
+]

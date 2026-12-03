@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pharma-reference"
+version = "1.0.0"
+description = "Учебный справочный чат: RAG, MCP, skills и контролируемый harness"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.3.0", "numpy>=2", "pydantic>=2", "streamlit>=1.35"]
+
+[tool.setuptools.packages.find]
+include = ["pharma_reference*"]

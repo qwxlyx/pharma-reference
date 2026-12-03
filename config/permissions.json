@@ -1,0 +1,11 @@
+{
+  "rag_search": "allow",
+  "mcp_calculate_egfr": "allow",
+  "mcp_lookup_interaction": "allow",
+  "skill_scan": "allow",
+  "skill_catalog": "allow",
+  "skill_read": "allow",
+  "skill_run_script": "allow",
+  "external_fetch": "ask",
+  "delete_index": "deny"
+}
