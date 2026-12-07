@@ -91,7 +91,7 @@ def run_script(skill_name: str, script_name: str, arguments: dict) -> dict:
         os.close(fd2)
         completed = subprocess.run(
             [sys.executable, str(script), payload_path, result_path],
-            capture_output=True, text=True, encoding="utf-8", timeout=10,
+            capture_output=True, text=True, encoding="utf-8", timeout=90,
             cwd=directory, check=False)
     except Exception as error:
         raise SkillError(f"Не удалось запустить скрипт: {error}")
