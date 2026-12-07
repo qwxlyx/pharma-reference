@@ -21,7 +21,10 @@ class MCPError(RuntimeError):
 class LocalMCPClient:
     """Каждый вызов изолирован: initialize → tools/call → закрытие процесса."""
 
-    def __init__(self, timeout: float = 20.0):
+    def __init__(self, timeout: float = 90.0):
+        # Каждый вызов порождает новый процесс MCP-сервера: на загруженной
+        # машине (нехватка RAM, антивирус, диск) холодный старт + импорты
+        # могут занимать десятки секунд — таймаут с запасом.
         self.timeout = timeout
 
     async def _call_async(self, name: str, arguments: dict) -> dict:
